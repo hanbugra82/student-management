@@ -1,5 +1,6 @@
 package com.hanbugra.contactmessage.mapper;
 
+
 import com.hanbugra.contactmessage.dto.ContactMessageRequest;
 import com.hanbugra.contactmessage.dto.ContactMessageResponse;
 import com.hanbugra.contactmessage.entity.ContactMessage;

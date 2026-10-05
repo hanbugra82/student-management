@@ -1,5 +1,6 @@
 package com.hanbugra.contactmessage.repository;
 
+
 import com.hanbugra.contactmessage.entity.ContactMessage;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
