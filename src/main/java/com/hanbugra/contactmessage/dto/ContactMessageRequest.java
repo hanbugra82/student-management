@@ -7,14 +7,14 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder(toBuilder = true)
 public class ContactMessageRequest {
-
-    //ODEV: Kullanıcı ismine sayısal karakter girilmesini engellemek için ne yapilmalidir? (@Pattern)
 
     @NotBlank(message = "Please enter name")
     @Size(min = 2, max = 50, message = "Your name should be between {min} and {max} chars")
