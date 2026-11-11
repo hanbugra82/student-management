@@ -95,7 +95,6 @@ public class UserService {
         if (userRole.equalsIgnoreCase(RoleType.MANAGER.name()) ||
                 userRole.equalsIgnoreCase(RoleType.MANAGER.getName())) {
 
-            //--Sistemde ikinci Manager olusturulamaz
             if (userRepository.existsByUserRole_RoleType(RoleType.MANAGER)) {
                 throw new BadRequestException("There can only be one manager in the system!");
             }

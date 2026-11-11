@@ -14,14 +14,14 @@ import java.util.Set;
 public class DateTimeValidator {
 
     public void checkTimeWithException(LocalTime start, LocalTime stop) {
-        if (!start.isBefore(stop)) {  //start 10:00, stop: 09:00
+        if (!start.isBefore(stop)) {
             throw new BadRequestException(ErrorMessages.TIME_NOT_VALID_MESSAGE);
         }
     }
 
     private Boolean isOverlapping(LessonProgram lp1, LessonProgram lp2) {
 
-        if (!lp1.getDay().equals(lp2.getDay())) { //lp1: pazartesi, lp2:sali
+        if (!lp1.getDay().equals(lp2.getDay())) {
             return false;
         }
 
