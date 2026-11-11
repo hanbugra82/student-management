@@ -32,35 +32,12 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
         try {
 
-            //--Request icinden JWT token'i ayikliyoruz
             String jwt = parseJwt(request);
 
-            //--Eger token null degilse ve gecerliyse
-            //kullaniciyi authenticate etmeye devam ederiz
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
 
-                //--Token icinden username bilgisini aliyoruz
                 String username = jwtUtils.getUsernameFromJwtToken(jwt);
-
-                //--username'e gore db'den kullaniciyi yukluyoruz
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
-                //--request.getAttribute("username"); service
-                request.setAttribute("username", username);
-
-                /*
-                Ödev:
-                AuthTokenFilter içinde request attribute ile taşınan username bilgisini,
-                SecurityContext üzerinden erişilecek şekilde refactor edin.
-
-                Öğrenciden beklenenler
-                1- request.getAttribute("username") kullanılan yerleri bulmak
-                2- bunları Authentication, @AuthenticationPrincipal veya SecurityContextHolder ile değiştirmek
-                3- hangi katmanların etkilendiğini açıklamak
-                4- neden SecurityContext yaklaşımının daha iyi olduğunu yazmak
-                 */
-
-                //--Spring Security'nin kullandigi Authentication objesini olusturuyoruz
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
@@ -68,14 +45,11 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                                 userDetails.getAuthorities()
                         );
 
-                //--Request ile ilgili detaylari Authentication nesnesine ekliyoruz
                 authentication.setDetails(
                         new WebAuthenticationDetailsSource().buildDetails(request)
                 );
 
-                //--Kullaniciyi SecurityContext icine yerlestiriyoruz
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-
             }
 
         } catch (Exception e) {
@@ -86,19 +60,13 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
     private String parseJwt(HttpServletRequest request) {
 
-        //--Authorization header icerigini aliyoruz
         String headerAuth = request.getHeader("Authorization");
-
-        //--Header kismi bos degilse ve "Bearer" ile basliyorsa
-        //--token kismini ayikliyoruz
-        //--Authorization: Bearer eyeybsjHddfg1223...
 
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
             return headerAuth.substring(7);
         }
 
-        //--Gecerli formatta token yoksa null doneriz
         return null;
-
     }
+
 }

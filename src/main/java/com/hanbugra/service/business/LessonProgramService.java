@@ -12,9 +12,9 @@ import com.hanbugra.payload.request.business.LessonProgramRequest;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.business.LessonProgramResponse;
 import com.hanbugra.repository.business.LessonProgramRepository;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.helper.PageableHelper;
 import com.hanbugra.service.validator.DateTimeValidator;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -113,9 +113,9 @@ public class LessonProgramService {
 
     }
 
-    public Set<LessonProgramResponse> getAllLessonProgramByUser(HttpServletRequest httpServletRequest) {
+    public Set<LessonProgramResponse> getAllLessonProgramByUser() {
 
-        String username = (String) httpServletRequest.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
 
         return lessonProgramRepository.findByUsers_Username(username)
                 .stream()

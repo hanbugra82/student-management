@@ -13,10 +13,10 @@ import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.abstracts.BaseUserResponse;
 import com.hanbugra.payload.response.user.UserResponse;
 import com.hanbugra.repository.user.UserRepository;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.helper.MethodHelper;
 import com.hanbugra.service.helper.PageableHelper;
 import com.hanbugra.service.validator.UniquePropertyValidator;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -159,11 +159,11 @@ public class UserService {
 
     }
 
-    public String deleteUserById(Long userId, HttpServletRequest request) {
+    public String deleteUserById(Long userId) {
 
         User targetUser = methodHelper.getUserById(userId);
 
-        User authenticatedUser = getAuthenticatedUser(request);
+        User authenticatedUser = getAuthenticatedUser();
 
         methodHelper.checkBuiltIn(targetUser);
 
@@ -194,12 +194,12 @@ public class UserService {
     }
 
     public ResponseMessage<BaseUserResponse> updateUser(
-            UserRequest userRequest, Long userId, HttpServletRequest request
+            UserRequest userRequest, Long userId
     ) {
 
         User targetUser = methodHelper.getUserById(userId);
 
-        User authenticatedUser = getAuthenticatedUser(request);
+        User authenticatedUser = getAuthenticatedUser();
 
         methodHelper.checkBuiltIn(targetUser);
 
@@ -255,10 +255,9 @@ public class UserService {
     }
 
     public ResponseEntity<String> updateUserForUsers(
-            UserRequestWithoutPassword userRequest,
-            HttpServletRequest request
+            UserRequestWithoutPassword userRequest
     ){
-        String username = (String) request.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
 
         User user = methodHelper.getUserByUsername(username);
 
@@ -310,8 +309,8 @@ public class UserService {
         return students;
     }
 
-    private User getAuthenticatedUser(HttpServletRequest request) {
-        String username = (String) request.getAttribute("username");
+    private User getAuthenticatedUser() {
+        String username = SecurityContextUtils.getAuthenticatedUsername();
         return methodHelper.getUserByUsername(username);
     }
 

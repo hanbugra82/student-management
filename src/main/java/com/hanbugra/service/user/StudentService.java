@@ -11,11 +11,11 @@ import com.hanbugra.payload.request.user.StudentRequestWithoutPassword;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.user.StudentResponse;
 import com.hanbugra.repository.user.UserRepository;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.business.LessonProgramService;
 import com.hanbugra.service.helper.MethodHelper;
 import com.hanbugra.service.validator.DateTimeValidator;
 import com.hanbugra.service.validator.UniquePropertyValidator;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -89,9 +89,9 @@ public class StudentService {
                 .build();
     }
 
-    public ResponseEntity<String> updateStudent(StudentRequestWithoutPassword studentRequest, HttpServletRequest request) {
+    public ResponseEntity<String> updateStudent(StudentRequestWithoutPassword studentRequest) {
 
-        String username = (String) request.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
         User student = methodHelper.getUserByUsername(username);
 
         uniquePropertyValidator.checkUniqueProperties(student, studentRequest);

@@ -16,10 +16,10 @@ import com.hanbugra.payload.request.business.UpdateStudentInfoRequest;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.business.StudentInfoResponse;
 import com.hanbugra.repository.business.StudentInfoRepository;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.helper.MethodHelper;
 import com.hanbugra.service.helper.PageableHelper;
 import com.hanbugra.service.user.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -45,9 +45,9 @@ public class StudentInfoService {
     @Value("${final.exam.impact.percentage}")
     private Double finalExamPercentage;
 
-    public ResponseMessage<StudentInfoResponse> saveStudentInfo(HttpServletRequest httpServletRequest, StudentInfoRequest studentInfoRequest) {
+    public ResponseMessage<StudentInfoResponse> saveStudentInfo(StudentInfoRequest studentInfoRequest) {
 
-        String teacherUsername = (String) httpServletRequest.getAttribute("username");
+        String teacherUsername = SecurityContextUtils.getAuthenticatedUsername();
 
         User teacher = userService.getTeacherByUsername(teacherUsername);
 
@@ -168,10 +168,10 @@ public class StudentInfoService {
 
     }
 
-    public Page<StudentInfoResponse> getAllForTeacher(HttpServletRequest httpServletRequest, int page, int size) {
+    public Page<StudentInfoResponse> getAllForTeacher(int page, int size) {
 
         Pageable pageable = pageableHelper.getPageableWithProperties(page, size);
-        String username = (String) httpServletRequest.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
 
         return studentInfoRepository
                 .findByTeacher_Username(username, pageable)
@@ -179,10 +179,10 @@ public class StudentInfoService {
 
     }
 
-    public Page<StudentInfoResponse> getAllForStudent(HttpServletRequest httpServletRequest, int page, int size) {
+    public Page<StudentInfoResponse> getAllForStudent(int page, int size) {
 
         Pageable pageable = pageableHelper.getPageableWithProperties(page, size);
-        String username = (String) httpServletRequest.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
 
         return studentInfoRepository
                 .findByStudent_Username(username, pageable)
