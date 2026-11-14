@@ -6,7 +6,6 @@ import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.abstracts.BaseUserResponse;
 import com.hanbugra.payload.response.user.UserResponse;
 import com.hanbugra.service.user.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -53,20 +52,20 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MANAGER', 'ASSISTANT_MANAGER')")
-    public ResponseEntity<String> delete( @PathVariable Long id, HttpServletRequest request) {
-        return ResponseEntity.ok(userService.deleteUserById(id, request));
+    public ResponseEntity<String> delete( @PathVariable Long id) {
+        return ResponseEntity.ok(userService.deleteUserById(id));
     }
 
     @PutMapping("/{userId}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MANAGER', 'ASSISTANT_MANAGER')")
-    public ResponseEntity<ResponseMessage<BaseUserResponse>> updateAdminDeanViceDean( @RequestBody @Valid UserRequest userRequest, @PathVariable Long userId, HttpServletRequest request) {
-        return ResponseEntity.ok(userService.updateUser(userRequest, userId, request));
+    public ResponseEntity<ResponseMessage<BaseUserResponse>> updateAdminDeanViceDean( @RequestBody @Valid UserRequest userRequest, @PathVariable Long userId) {
+        return ResponseEntity.ok(userService.updateUser(userRequest, userId));
     }
 
     @PatchMapping("/me")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MANAGER', 'ASSISTANT_MANAGER', 'TEACHER', 'STUDENT')")
-    public ResponseEntity<String> updateSelf( @RequestBody @Valid UserRequestWithoutPassword userRequest, HttpServletRequest request) {
-        return userService.updateUserForUsers(userRequest, request);
+    public ResponseEntity<String> updateSelf( @RequestBody @Valid UserRequestWithoutPassword userRequest) {
+        return userService.updateUserForUsers(userRequest);
     }
 
     @GetMapping("/search")

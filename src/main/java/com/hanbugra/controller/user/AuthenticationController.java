@@ -5,7 +5,6 @@ import com.hanbugra.payload.request.LoginRequest;
 import com.hanbugra.payload.request.UpdatePasswordRequest;
 import com.hanbugra.payload.response.authentication.AuthResponse;
 import com.hanbugra.service.user.AuthenticationService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,10 +25,10 @@ public class AuthenticationController {
 
     @PatchMapping("/updatePassword")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MANAGER', 'ASSISTANT_MANAGER', 'TEACHER', 'STUDENT')")
-    public ResponseEntity<String> updatePassword( @Valid @RequestBody UpdatePasswordRequest updatePasswordRequest, HttpServletRequest request
+    public ResponseEntity<String> updatePassword( @Valid @RequestBody UpdatePasswordRequest updatePasswordRequest
     ) {
 
-        authenticationService.updatePassword(updatePasswordRequest, request);
+        authenticationService.updatePassword(updatePasswordRequest);
         String response = SuccessMessages.PASSWORD_CHANGED_SUCCESSFULLY_MESSAGE;
 
         return ResponseEntity.ok(response);

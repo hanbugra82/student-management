@@ -6,7 +6,6 @@ import com.hanbugra.payload.request.user.StudentRequestWithoutPassword;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.user.StudentResponse;
 import com.hanbugra.service.user.StudentService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +27,9 @@ public class StudentController {
 
     @PatchMapping("/me")
     @PreAuthorize("hasAnyAuthority('STUDENT')")
-    public ResponseEntity<String> updateStudent(@RequestBody @Valid StudentRequestWithoutPassword studentRequestWithoutPassword, HttpServletRequest request) {
+    public ResponseEntity<String> updateStudent(@RequestBody @Valid StudentRequestWithoutPassword studentRequestWithoutPassword) {
 
-        return studentService.updateStudent(studentRequestWithoutPassword, request);
+        return studentService.updateStudent(studentRequestWithoutPassword);
 
     }
 
@@ -47,11 +46,9 @@ public class StudentController {
     @PostMapping("/choose-lesson")
     @PreAuthorize("hasAnyAuthority('STUDENT')")
     public ResponseEntity<ResponseMessage<StudentResponse>> addLessonProgram(
-            HttpServletRequest request,
             @RequestBody @Valid ChooseLessonProgramWithId chooseLessonProgramWithId) {
 
-        String username = (String) request.getAttribute("username");
-        return ResponseEntity.ok(studentService.addLessonProgramToStudent(username, chooseLessonProgramWithId));
+        return ResponseEntity.ok(studentService.addLessonProgramToStudent(chooseLessonProgramWithId));
 
     }
 

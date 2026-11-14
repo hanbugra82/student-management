@@ -9,8 +9,8 @@ import com.hanbugra.payload.response.authentication.AuthResponse;
 import com.hanbugra.repository.user.UserRepository;
 import com.hanbugra.security.jwt.JwtUtils;
 import com.hanbugra.security.service.UserDetailsImpl;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.helper.MethodHelper;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -62,9 +62,9 @@ public class AuthenticationService {
 
     }
 
-    public void updatePassword(UpdatePasswordRequest updatePasswordRequest, HttpServletRequest request) {
+    public void updatePassword(UpdatePasswordRequest updatePasswordRequest) {
 
-        String username = (String) request.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
         User user = methodHelper.getUserByUsername(username);
 
 

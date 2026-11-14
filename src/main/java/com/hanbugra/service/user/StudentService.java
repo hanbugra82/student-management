@@ -16,7 +16,6 @@ import com.hanbugra.service.business.LessonProgramService;
 import com.hanbugra.service.helper.MethodHelper;
 import com.hanbugra.service.validator.DateTimeValidator;
 import com.hanbugra.service.validator.UniquePropertyValidator;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -90,9 +89,9 @@ public class StudentService {
                 .build();
     }
 
-    public ResponseEntity<String> updateStudent(StudentRequestWithoutPassword studentRequest, HttpServletRequest request) {
+    public ResponseEntity<String> updateStudent(StudentRequestWithoutPassword studentRequest) {
 
-        String username = (String) request.getAttribute("username");
+        String username = SecurityContextUtils.getAuthenticatedUsername();
         User student = methodHelper.getUserByUsername(username);
 
         uniquePropertyValidator.checkUniqueProperties(student, studentRequest);
@@ -169,8 +168,9 @@ public class StudentService {
                 .build();
     }
 
-    public ResponseMessage<StudentResponse> addLessonProgramToStudent(String username, ChooseLessonProgramWithId chooseLessonProgramWithId) {
+    public ResponseMessage<StudentResponse> addLessonProgramToStudent(ChooseLessonProgramWithId chooseLessonProgramWithId) {
 
+        String username = SecurityContextUtils.getAuthenticatedUsername();
         User student = methodHelper.getUserByUsername(username);
         Set<LessonProgram> lessonProgramSet = lessonProgramService.getLessonProgramsByIdSet(chooseLessonProgramWithId.getLessonProgramId());
         Set<LessonProgram> studentCurrentLessonProgram = student.getLessonProgramList();
