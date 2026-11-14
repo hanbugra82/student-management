@@ -13,10 +13,10 @@ import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.abstracts.BaseUserResponse;
 import com.hanbugra.payload.response.user.UserResponse;
 import com.hanbugra.repository.user.UserRepository;
-import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.helper.MethodHelper;
 import com.hanbugra.service.helper.PageableHelper;
 import com.hanbugra.service.validator.UniquePropertyValidator;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,6 +42,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final PageableHelper pageableHelper;
     private final MethodHelper methodHelper;
+
 
     public ResponseMessage<UserResponse> saveUser(UserRequest userRequest, String userRole) {
 
@@ -90,6 +91,7 @@ public class UserService {
 
             user.setUserRole(userRoleService.getUserRole(RoleType.ADMIN));
             return;
+
         }
 
         if (userRole.equalsIgnoreCase(RoleType.MANAGER.name()) ||
@@ -101,10 +103,10 @@ public class UserService {
 
             user.setUserRole(userRoleService.getUserRole(RoleType.MANAGER));
             return;
+
         }
 
-        if (userRole.equalsIgnoreCase(RoleType.ASSISTANT_MANAGER.name()) ||
-                userRole.equalsIgnoreCase(RoleType.ASSISTANT_MANAGER.getName())) {
+        if (userRole.equalsIgnoreCase(RoleType.ASSISTANT_MANAGER.name()) || userRole.equalsIgnoreCase(RoleType.ASSISTANT_MANAGER.getName())) {
             user.setUserRole(userRoleService.getUserRole(RoleType.ASSISTANT_MANAGER));
             return;
         }
@@ -125,7 +127,9 @@ public class UserService {
             }
 
             return;
+
         }
+
 
         throw new ResourceNotFoundException(ErrorMessages.ROLE_NOT_FOUND_MESSAGE);
 
@@ -156,50 +160,42 @@ public class UserService {
                 .httpStatus(HttpStatus.OK)
                 .object(response)
                 .build();
-
     }
 
-    public String deleteUserById(Long userId) {
+    public String deleteUserById(Long userId, HttpServletRequest request) {
 
         User targetUser = methodHelper.getUserById(userId);
 
-        User authenticatedUser = getAuthenticatedUser();
+        User authenticatedUser = getAuthenticatedUser(request);
 
         methodHelper.checkBuiltIn(targetUser);
 
-        boolean canDelete = isCanDelete(authenticatedUser, targetUser);
-
-        if (canDelete) {
-            userRepository.delete(targetUser);
-            return SuccessMessages.USER_DELETED_SUCCESSFULLY_MESSAGE;
-        }
-
-        throw new BadRequestException(ErrorMessages.NOT_PERMITTED_METHOD_MESSAGE);
-
-    }
-
-    private static boolean isCanDelete(User authenticatedUser, User targetUser) {
         RoleType authenticatedRole = authenticatedUser.getUserRole().getRoleType();
         RoleType targetRole = targetUser.getUserRole().getRoleType();
 
-        return switch (authenticatedRole) {
-            case ADMIN -> true;
-            case MANAGER -> targetRole == RoleType.ASSISTANT_MANAGER
-                    || targetRole == RoleType.TEACHER
-                    || targetRole == RoleType.STUDENT;
-            case ASSISTANT_MANAGER -> targetRole == RoleType.TEACHER
-                    || targetRole == RoleType.STUDENT;
-            default -> false;
-        };
+        if (authenticatedRole == RoleType.ADMIN ||
+                (authenticatedRole == RoleType.MANAGER &&
+                        (targetRole == RoleType.ASSISTANT_MANAGER ||
+                                targetRole == RoleType.TEACHER ||
+                                targetRole == RoleType.STUDENT)) ||
+                (authenticatedRole == RoleType.ASSISTANT_MANAGER &&
+                        (targetRole == RoleType.TEACHER ||
+                                targetRole == RoleType.STUDENT))) {
+
+            userRepository.delete(targetUser);
+
+            return SuccessMessages.USER_DELETED_SUCCESSFULLY_MESSAGE;
+
+        }
+
+        throw new BadRequestException(ErrorMessages.NOT_PERMITTED_METHOD_MESSAGE);
     }
 
-    public ResponseMessage<BaseUserResponse> updateUser(
-            UserRequest userRequest, Long userId
-    ) {
+    public ResponseMessage<BaseUserResponse> updateUser(UserRequest userRequest, Long userId, HttpServletRequest request) {
 
         User targetUser = methodHelper.getUserById(userId);
 
-        User authenticatedUser = getAuthenticatedUser();
+        User authenticatedUser = getAuthenticatedUser(request);
 
         methodHelper.checkBuiltIn(targetUser);
 
@@ -210,25 +206,15 @@ public class UserService {
         User updatedUser = userMapper.mapUserRequestToUpdatedUser(userRequest, userId);
 
         updatedUser.setBuiltIn(targetUser.getBuiltIn());
-
         updatedUser.setUserRole(targetUser.getUserRole());
-
         updatedUser.setIsAdvisor(targetUser.getIsAdvisor());
-
         updatedUser.setAdvisorTeacherId(targetUser.getAdvisorTeacherId());
-
         updatedUser.setStudentNumber(targetUser.getStudentNumber());
-
         updatedUser.setMotherName(targetUser.getMotherName());
-
         updatedUser.setFatherName(targetUser.getFatherName());
-
         updatedUser.setIsActive(targetUser.getIsActive());
-
         updatedUser.setLessonProgramList(targetUser.getLessonProgramList());
-
         updatedUser.setMeetList(targetUser.getMeetList());
-
         updatedUser.setStudentInfos(targetUser.getStudentInfos());
 
         if (userRequest.getPassword() != null && !userRequest.getPassword().trim().isEmpty()) {
@@ -252,12 +238,14 @@ public class UserService {
                 .httpStatus(HttpStatus.OK)
                 .object(response)
                 .build();
+
     }
 
     public ResponseEntity<String> updateUserForUsers(
-            UserRequestWithoutPassword userRequest
+            UserRequestWithoutPassword userRequest,
+            HttpServletRequest request
     ){
-        String username = SecurityContextUtils.getAuthenticatedUsername();
+        String username = (String) request.getAttribute("username");
 
         User user = methodHelper.getUserByUsername(username);
 
@@ -303,14 +291,16 @@ public class UserService {
     }
 
     public List<User> getStudentById(Long[] studentIds) {
+
         List<User> students = userRepository.findAllByIdIn(studentIds);
 
         students.forEach(student -> methodHelper.checkRole(student, RoleType.STUDENT));
         return students;
+
     }
 
-    private User getAuthenticatedUser() {
-        String username = SecurityContextUtils.getAuthenticatedUsername();
+    private User getAuthenticatedUser(HttpServletRequest request) {
+        String username = (String) request.getAttribute("username");
         return methodHelper.getUserByUsername(username);
     }
 
@@ -341,3 +331,11 @@ public class UserService {
 
     }
 }
+
+
+
+
+
+
+
+

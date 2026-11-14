@@ -41,7 +41,6 @@ public class AuthenticationService {
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-
         String token = jwtUtils.generateJwtToken(authentication);
 
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
@@ -54,16 +53,12 @@ public class AuthenticationService {
 
 
         AuthResponse.AuthResponseBuilder authResponse = AuthResponse.builder();
-
         authResponse.username(userDetails.getUsername());
-
         authResponse.token("Bearer " + token);
-
         authResponse.name(userDetails.getName());
-
         authResponse.role(role);
 
-        return ResponseEntity.ok(authResponse.build()); // 200
+        return ResponseEntity.ok(authResponse.build());
 
     }
 
@@ -72,14 +67,19 @@ public class AuthenticationService {
         String username = (String) request.getAttribute("username");
         User user = methodHelper.getUserByUsername(username);
 
+
+        //--Kullanicinin yazdigi eski sifre dogru mu kontrol edelim
         if (!passwordEncoder.matches(updatePasswordRequest.getOldPassword(), user.getPassword())) {
             throw new BadRequestException(ErrorMessages.PASSWORDS_DO_NOT_MATCH);
         }
 
+        if (passwordEncoder.matches(updatePasswordRequest.getNewPassword(), user.getPassword())) {
+            throw new BadRequestException(ErrorMessages.PASSWORDS_DO_NOT_MATCH);
+        }
+
+        //--Yeni sifreyi hash'leyelim
         String hashedPassword = passwordEncoder.encode(updatePasswordRequest.getNewPassword());
-
         user.setPassword(hashedPassword);
-
         userRepository.save(user);
 
     }
