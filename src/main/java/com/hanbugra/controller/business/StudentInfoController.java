@@ -5,7 +5,6 @@ import com.hanbugra.payload.request.business.UpdateStudentInfoRequest;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.business.StudentInfoResponse;
 import com.hanbugra.service.business.StudentInfoService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,9 +26,8 @@ public class StudentInfoController {
     @PostMapping("/save")
     @PreAuthorize("hasAnyAuthority('TEACHER')")
     public ResponseEntity<ResponseMessage<StudentInfoResponse>> saveStudentInfo(
-            HttpServletRequest httpServletRequest,
             @RequestBody @Valid StudentInfoRequest studentInfoRequest) {
-        return ResponseEntity.ok(studentInfoService.saveStudentInfo(httpServletRequest, studentInfoRequest));
+        return ResponseEntity.ok(studentInfoService.saveStudentInfo(studentInfoRequest));
     }
 
     /**
@@ -61,11 +59,10 @@ public class StudentInfoController {
     @GetMapping("/getAllForTeacher") // get-all-for-teacher, /search/..
     @PreAuthorize("hasAnyAuthority('TEACHER')")
     public ResponseEntity<Page<StudentInfoResponse>> getAllForTeacher(
-            HttpServletRequest httpServletRequest,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(studentInfoService.getAllForTeacher(httpServletRequest, page, size));
+        return ResponseEntity.ok(studentInfoService.getAllForTeacher(page, size));
     }
 
     /**
@@ -75,11 +72,10 @@ public class StudentInfoController {
     @GetMapping("/getAllForStudent") // get-all-for-student, /search/..
     @PreAuthorize("hasAnyAuthority('STUDENT')")
     public ResponseEntity<Page<StudentInfoResponse>> getAllForStudent(
-            HttpServletRequest httpServletRequest,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(studentInfoService.getAllForStudent(httpServletRequest, page, size));
+        return ResponseEntity.ok(studentInfoService.getAllForStudent(page, size));
     }
 
     /**

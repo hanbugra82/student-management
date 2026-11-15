@@ -1,6 +1,5 @@
 package com.hanbugra.controller.business;
 
-import com.hanbugra.entity.concretes.business.Lesson;
 import com.hanbugra.payload.request.business.LessonRequest;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.business.LessonResponse;
@@ -57,9 +56,9 @@ public class LessonController {
 
     @GetMapping("/by-ids")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MANAGER', 'ASSISTANT_MANAGER')")
-    public ResponseEntity<Set<Lesson>> getAllLessonByLessonId(
+    public ResponseEntity<Set<LessonResponse>> getAllLessonByLessonId(
             @RequestParam(name = "lessonIds") Set<Long> idSet) {
-        return ResponseEntity.ok(lessonService.getLessonByLessonIdSet(idSet));
+        return ResponseEntity.ok(lessonService.getLessonResponsesByLessonIdSet(idSet));
     }
 
 

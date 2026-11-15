@@ -4,7 +4,6 @@ import com.hanbugra.payload.request.business.MeetRequest;
 import com.hanbugra.payload.response.ResponseMessage;
 import com.hanbugra.payload.response.business.MeetResponse;
 import com.hanbugra.service.business.MeetService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,10 +27,8 @@ public class MeetController {
     @PostMapping
     @PreAuthorize("hasAnyAuthority('TEACHER')")
     public ResponseEntity<ResponseMessage<MeetResponse>> saveMeet(
-            HttpServletRequest httpServletRequest,
             @RequestBody @Valid MeetRequest meetRequest) {
-        String username = (String) httpServletRequest.getAttribute("username");
-        return ResponseEntity.ok(meetService.saveMeet(username, meetRequest));
+        return ResponseEntity.ok(meetService.saveMeet(meetRequest));
     }
 
     /**
@@ -64,12 +61,10 @@ public class MeetController {
     @GetMapping("/me/teacher/page")
     @PreAuthorize("hasAnyAuthority('TEACHER')")
     public ResponseEntity<Page<MeetResponse>> getAllMeetByTeacher(
-            HttpServletRequest httpServletRequest,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size
     ) {
-        String username = (String) httpServletRequest.getAttribute("username");
-        return ResponseEntity.ok(meetService.getAllMeetByTeacher(username, page, size));
+        return ResponseEntity.ok(meetService.getAllMeetByTeacher(page, size));
     }
 
     /**
@@ -78,9 +73,8 @@ public class MeetController {
 
     @GetMapping("/me/student")
     @PreAuthorize("hasAnyAuthority('STUDENT')")
-    public ResponseEntity<List<MeetResponse>> getAllMeetByStudent(HttpServletRequest httpServletRequest) {
-        String username = (String) httpServletRequest.getAttribute("username");
-        return ResponseEntity.ok(meetService.getAllMeetByStudent(username));
+    public ResponseEntity<List<MeetResponse>> getAllMeetByStudent() {
+        return ResponseEntity.ok(meetService.getAllMeetByStudent());
     }
 
     /**
@@ -91,10 +85,8 @@ public class MeetController {
     @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     public ResponseEntity<ResponseMessage<MeetResponse>> updateMeetById(
             @RequestBody @Valid MeetRequest meetRequest,
-            @PathVariable Long meetId,
-            HttpServletRequest httpServletRequest) {
-        String username = (String) httpServletRequest.getAttribute("username");
-        return ResponseEntity.ok(meetService.updateMeet(meetRequest, meetId, username));
+            @PathVariable Long meetId) {
+        return ResponseEntity.ok(meetService.updateMeet(meetRequest, meetId));
     }
 
     /**
@@ -104,10 +96,8 @@ public class MeetController {
     @DeleteMapping("/{meetId}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     public ResponseEntity<ResponseMessage<?>> delete(
-            @PathVariable Long meetId,
-            HttpServletRequest httpServletRequest) {
-        String username = (String) httpServletRequest.getAttribute("username");
-        return ResponseEntity.ok(meetService.delete(meetId, username));
+            @PathVariable Long meetId) {
+        return ResponseEntity.ok(meetService.delete(meetId));
         //return ResponseEntity.<ResponseMessage<?>>ok(meetService.delete(meetId, username));
     }
 

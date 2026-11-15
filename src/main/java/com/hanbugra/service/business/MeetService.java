@@ -15,6 +15,7 @@ import com.hanbugra.payload.response.business.MeetResponse;
 import com.hanbugra.repository.business.MeetRepository;
 import com.hanbugra.service.helper.MethodHelper;
 import com.hanbugra.service.helper.PageableHelper;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.user.UserService;
 import com.hanbugra.service.validator.DateTimeValidator;
 import lombok.RequiredArgsConstructor;
@@ -41,9 +42,10 @@ public class MeetService {
     private final PageableHelper pageableHelper;
 
 
-    public ResponseMessage<MeetResponse> saveMeet(String username, MeetRequest meetRequest) {
+    public ResponseMessage<MeetResponse> saveMeet(MeetRequest meetRequest) {
 
-        User advisorTeacher = methodHelper.getUserByUsername(username);
+        User advisorTeacher = methodHelper.getUserByUsername(
+                SecurityContextUtils.getAuthenticatedUsername());
         methodHelper.checkAdvisor(advisorTeacher);
         dateTimeValidator.checkTimeWithException(meetRequest.getStartTime(), meetRequest.getStopTime());
 
@@ -82,10 +84,10 @@ public class MeetService {
                 .build();
     }
 
-    public ResponseMessage delete(Long meetId, String username) {
+    public ResponseMessage delete(Long meetId) {
 
         Meet meet = isMeetExistById(meetId);
-        isTeacherControl(meet, username);
+        isTeacherControl(meet);
         meetRepository.deleteById(meetId);
 
         return ResponseMessage.builder()
@@ -95,9 +97,10 @@ public class MeetService {
 
     }
 
-    public List<MeetResponse> getAllMeetByStudent(String username) {
+    public List<MeetResponse> getAllMeetByStudent() {
 
-        User student = methodHelper.getUserByUsername(username);
+        User student = methodHelper.getUserByUsername(
+                SecurityContextUtils.getAuthenticatedUsername());
         methodHelper.checkRole(student, RoleType.STUDENT);
 
         return meetRepository.findByStudentList_Id(student.getId())
@@ -107,9 +110,10 @@ public class MeetService {
 
     }
 
-    public Page<MeetResponse> getAllMeetByTeacher(String username, int page, int size) {
+    public Page<MeetResponse> getAllMeetByTeacher(int page, int size) {
 
-        User advisoryTeacher = methodHelper.getUserByUsername(username);
+        User advisoryTeacher = methodHelper.getUserByUsername(
+                SecurityContextUtils.getAuthenticatedUsername());
         methodHelper.checkAdvisor(advisoryTeacher);
         Pageable pageable = pageableHelper.getPageableWithProperties(page, size);
 
@@ -118,10 +122,10 @@ public class MeetService {
 
     }
 
-    public ResponseMessage<MeetResponse> updateMeet(MeetRequest meetRequest, Long meetId, String username) {
+    public ResponseMessage<MeetResponse> updateMeet(MeetRequest meetRequest, Long meetId) {
 
         Meet meet = isMeetExistById(meetId);
-        isTeacherControl(meet, username);
+        isTeacherControl(meet);
         dateTimeValidator.checkTimeWithException(meetRequest.getStartTime(), meetRequest.getStopTime());
 
         if (!(meet.getDate().equals(meetRequest.getDate()) &&
@@ -168,9 +172,10 @@ public class MeetService {
         );
     }
 
-    private void isTeacherControl(Meet meet, String username) {
-
-        User teacher = methodHelper.getUserByUsername(username);
+    private void isTeacherControl(Meet meet) {
+ 
+        User teacher = methodHelper.getUserByUsername(
+                SecurityContextUtils.getAuthenticatedUsername());
         boolean isTeacher = teacher.getUserRole().getRoleType().equals(RoleType.TEACHER);
         boolean isOwner = meet.getAdvisoryTeacher().getId().equals(teacher.getId());
 

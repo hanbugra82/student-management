@@ -16,6 +16,7 @@ import com.hanbugra.payload.response.user.UserResponse;
 import com.hanbugra.repository.user.UserRepository;
 import com.hanbugra.service.business.LessonProgramService;
 import com.hanbugra.service.helper.MethodHelper;
+import com.hanbugra.security.service.SecurityContextUtils;
 import com.hanbugra.service.validator.UniquePropertyValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -67,9 +68,9 @@ public class TeacherService {
                 .build();
     }
 
-    public List<StudentResponse> getAllStudentByAdvisorUsername(String username) {
-
-        User teacher = methodHelper.getUserByUsername(username);
+    public List<StudentResponse> getAllStudentByAdvisorUsername() {
+        User teacher = methodHelper.getUserByUsername(
+                SecurityContextUtils.getAuthenticatedUsername());
         methodHelper.checkAdvisor(teacher);
         return userRepository.findByAdvisorTeacherId(teacher.getId())
                 .stream()

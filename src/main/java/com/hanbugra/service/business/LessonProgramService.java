@@ -39,7 +39,8 @@ public class LessonProgramService {
 
     public ResponseMessage<LessonProgramResponse> saveLessonProgram(LessonProgramRequest lessonProgramRequest) {
 
-        Set<Lesson> lessons = lessonService.getLessonByLessonIdSet(lessonProgramRequest.getLessonIdList());
+        Set<Lesson> lessons = lessonService.getLessonEntitiesByLessonIdSet(
+                lessonProgramRequest.getLessonIdList());
 
         EducationTerm educationTerm = educationTermService.getEducationTermById(lessonProgramRequest.getEducationTermId());
 

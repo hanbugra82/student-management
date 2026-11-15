@@ -7,7 +7,6 @@ import com.hanbugra.payload.response.user.StudentResponse;
 import com.hanbugra.payload.response.user.TeacherResponse;
 import com.hanbugra.payload.response.user.UserResponse;
 import com.hanbugra.service.user.TeacherService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -32,10 +31,8 @@ public class TeacherController {
 
     @GetMapping("/advisor/students")
     @PreAuthorize("hasAnyAuthority('TEACHER')")
-    public ResponseEntity<List<StudentResponse>> getAllStudentByAdvisorUsername(HttpServletRequest request) {
-        String username = (String) request.getAttribute("username");
-
-        return ResponseEntity.ok(teacherService.getAllStudentByAdvisorUsername(username));
+    public ResponseEntity<List<StudentResponse>> getAllStudentByAdvisorUsername() {
+        return ResponseEntity.ok(teacherService.getAllStudentByAdvisorUsername());
 
     }
 

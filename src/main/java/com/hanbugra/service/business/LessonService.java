@@ -93,9 +93,20 @@ public class LessonService {
         return lessonRepository.findAll(pageable).map(lessonMapper::mapLessonToLessonResponse);
     }
 
-    public Set<Lesson> getLessonByLessonIdSet(Set<Long> idSet) {
-        return idSet.stream()
-                .map(this::getLessonById)
+    public Set<Lesson> getLessonEntitiesByLessonIdSet(Set<Long> idSet) {
+        Set<Lesson> lessons = lessonRepository.findByLessonIdIn(idSet);
+
+        if (lessons.size() != idSet.size()) {
+            throw new ResourceNotFoundException(
+                    String.format(ErrorMessages.LESSON_NOT_FOUND_WITH_FIELD_MESSAGE, idSet));
+        }
+
+        return lessons;
+    }
+
+    public Set<LessonResponse> getLessonResponsesByLessonIdSet(Set<Long> idSet) {
+        return getLessonEntitiesByLessonIdSet(idSet).stream()
+                .map(lessonMapper::mapLessonToLessonResponse)
                 .collect(Collectors.toSet());
     }
 
