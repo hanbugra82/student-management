@@ -13,15 +13,12 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/studentInfo") // @RequestMapping("/student-info")
+@RequestMapping("/studentInfo")
 @RequiredArgsConstructor
 public class StudentInfoController {
 
     private final StudentInfoService studentInfoService;
 
-    /**
-     * 1. Ogrenci not girisi (CREATE)
-     */
 
     @PostMapping("/save")
     @PreAuthorize("hasAnyAuthority('TEACHER')")
@@ -30,9 +27,6 @@ public class StudentInfoController {
         return ResponseEntity.ok(studentInfoService.saveStudentInfo(studentInfoRequest));
     }
 
-    /**
-     * 2. Not bilgisi silme (DELETE)
-     */
 
     @DeleteMapping("/delete/{studentInfoId}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
@@ -40,9 +34,6 @@ public class StudentInfoController {
         return ResponseEntity.ok(studentInfoService.deleteById(studentInfoId));
     }
 
-    /**
-     * 3. Not guncelleme (UPDATE)
-     */
 
     @PutMapping("/update/{studentInfoId}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
@@ -52,11 +43,8 @@ public class StudentInfoController {
         return ResponseEntity.ok(studentInfoService.update(studentInfoRequest, studentInfoId));
     }
 
-    /**
-     * 4. Ogretmenin kendi girdigi notlari listelemesi (READ)
-     */
 
-    @GetMapping("/getAllForTeacher") // get-all-for-teacher, /search/..
+    @GetMapping("/getAllForTeacher")
     @PreAuthorize("hasAnyAuthority('TEACHER')")
     public ResponseEntity<Page<StudentInfoResponse>> getAllForTeacher(
             @RequestParam(value = "page", defaultValue = "0") int page,
@@ -65,11 +53,8 @@ public class StudentInfoController {
         return ResponseEntity.ok(studentInfoService.getAllForTeacher(page, size));
     }
 
-    /**
-     * 5. Ogrencinin kendi notlarini listelemesi (READ)
-     */
 
-    @GetMapping("/getAllForStudent") // get-all-for-student, /search/..
+    @GetMapping("/getAllForStudent")
     @PreAuthorize("hasAnyAuthority('STUDENT')")
     public ResponseEntity<Page<StudentInfoResponse>> getAllForStudent(
             @RequestParam(value = "page", defaultValue = "0") int page,
@@ -78,9 +63,6 @@ public class StudentInfoController {
         return ResponseEntity.ok(studentInfoService.getAllForStudent(page, size));
     }
 
-    /**
-     * 6. Tum not kayitlarini sayfali getirme (Yoneticiler icin)
-     */
 
     @GetMapping("/getAllStudentInfoByPage")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MANAGER', 'ASSISTANT_MANAGER')")
@@ -93,16 +75,4 @@ public class StudentInfoController {
         return ResponseEntity.ok(studentInfoService.getAllStudentInfoByPage(page, size, sort, type));
     }
 
-    /*
-    🔍 ODEV: Diğer "Görüntüleme" Seçenekleri
-    Kodunda sadece öğrenci için değil, hoca ve admin için de karne görme yolları var:
-    1- Ahmet Hoca Kendi Girdiği Notları Görmek İsterse:
-    URL: GET http://localhost:8080/studentInfo/getAllForTeacher
-    Yetki: Ahmet Hoca'nın Token'ı.
-    Sonuç: Hoca, Ayşe'ye ve diğer tüm öğrencilerine verdiği notların listesini topluca görür.
-    2- Sen (Admin) Tüm Okulun Notlarını Görmek İstersen:
-    URL: GET http://localhost:8080/studentInfo/getAllStudentInfoByPage
-    Yetki: Admin Token'ı.
-    Sonuç: Sistemdeki tüm öğrencilerin, tüm derslerden aldığı notlar dökülür.
-     */
 }

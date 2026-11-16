@@ -20,9 +20,6 @@ public class MeetController {
 
     private final MeetService meetService;
 
-    /**
-     * 1. Toplanti Kaydetme (CREATE)
-     */
 
     @PostMapping
     @PreAuthorize("hasAnyAuthority('TEACHER')")
@@ -31,9 +28,6 @@ public class MeetController {
         return ResponseEntity.ok(meetService.saveMeet(meetRequest));
     }
 
-    /**
-     * 2. ID ile toplanti getirme (READ)
-     */
 
     @GetMapping("/{meetId}")
     @PreAuthorize("hasAnyAuthority('ADMIN')")
@@ -41,9 +35,6 @@ public class MeetController {
         return ResponseEntity.ok(meetService.getMeetById(meetId));
     }
 
-    /**
-     * 3. Tum toplantilari sayfali listeleme
-     */
 
     @GetMapping("/page")
     @PreAuthorize("hasAnyAuthority('ADMIN')")
@@ -54,9 +45,6 @@ public class MeetController {
         return ResponseEntity.ok(meetService.getAllMeetByPage(page, size));
     }
 
-    /**
-     * 4. Ogretmenin kendi toplantilarini sayfali getirme (READ)
-     */
 
     @GetMapping("/me/teacher/page")
     @PreAuthorize("hasAnyAuthority('TEACHER')")
@@ -67,9 +55,6 @@ public class MeetController {
         return ResponseEntity.ok(meetService.getAllMeetByTeacher(page, size));
     }
 
-    /**
-     * 5. Ogrencinin kendi toplantilarini getirme (READ)
-     */
 
     @GetMapping("/me/student")
     @PreAuthorize("hasAnyAuthority('STUDENT')")
@@ -77,9 +62,6 @@ public class MeetController {
         return ResponseEntity.ok(meetService.getAllMeetByStudent());
     }
 
-    /**
-     * 6. Toplanti guncelleme (UPDATE)
-     */
 
     @PutMapping("/{meetId}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
@@ -89,36 +71,13 @@ public class MeetController {
         return ResponseEntity.ok(meetService.updateMeet(meetRequest, meetId));
     }
 
-    /**
-     * 7. Toplanti silme (DELETE)
-     */
 
     @DeleteMapping("/{meetId}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     public ResponseEntity<ResponseMessage<?>> delete(
             @PathVariable Long meetId) {
         return ResponseEntity.ok(meetService.delete(meetId));
-        //return ResponseEntity.<ResponseMessage<?>>ok(meetService.delete(meetId, username));
     }
 
-    /*
-    Ödev: Meet Endpoint Güvenlik İyileştirmesi
-    Senaryo: Bir öğrenci sisteme giriş yapıp toplantılarını görüntülüyor.
-    Ancak dönen response içinde toplantıya katılan diğer öğrencilerin kişisel bilgileri de görünmektedir.
-    Bu durum veri gizliliği açısından bir güvenlik açığı olarak kabul edilir.
-    Problem: Bir öğrenci yalnızca kendi görmesi gereken bilgileri görebilmelidir.
-    Başka öğrencilere ait bilgiler response içinde yer almamalıdır.
-
-    Görev: GET /meets/me/student endpointini güvenli hale getiriniz.
-    Yapılması Gerekenler
-    1- Yeni bir DTO oluşturun. Örnek: StudentMeetResponse
-    Bu DTO sadece şu bilgileri içersin: id, description, date, startTime, stopTime, teacherName.
-     students listesi response içinde bulunmamalıdır.
-    2- Service katmanını düzenleyin: Meet verileri yeni DTO’ya map edilerek döndürülmelidir.
-    3- Controller dönüş tipini güncelleyin: Örnek: ResponseEntity<List<StudentMeetResponse>>
-
-    Beklenen Sonuç
-    Öğrenci sadece kendi meetlerini ve gereken minimum bilgileri görebilmelidir.
-     */
 
 }
