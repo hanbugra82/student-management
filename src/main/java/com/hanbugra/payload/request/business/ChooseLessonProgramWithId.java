@@ -14,11 +14,10 @@ import java.util.Set;
 @Builder(toBuilder = true)
 public class ChooseLessonProgramWithId {
 
-    @NotNull(message = "Please select teacher")
-    private Long teacherId;
-
     @NotNull(message = "Please select lesson program")
     @Size(min = 1, message = "lessons must not be empty")
     private Set<Long> lessonProgramId;
+
+    private Long teacherId;
 
 }
